@@ -418,8 +418,11 @@ void Studio::addClip(const QJsonObject &clip, bool select)
         seconds(clip.value("elapsed").toDouble()),
     });
     item->setData(0, Qt::UserRole, clip);
-    item->setToolTip(0, tr("%1\n\n%2").arg(parameters.value("text").toString(),
-        QString::fromUtf8(QJsonDocument(parameters).toJson(QJsonDocument::Compact))));
+    auto details = tr("%1\n\n%2").arg(parameters.value("text").toString(),
+        QString::fromUtf8(QJsonDocument(parameters).toJson(QJsonDocument::Compact)));
+    if (clip.contains("effective_speed"))
+        details += tr("\nLuxTTS retried at %1× speed.").arg(clip.value("effective_speed").toDouble());
+    item->setToolTip(0, details);
     library_->addTopLevelItem(item);
     if (select) {
         // Keep the clip being auditioned selected when a comparison continues.

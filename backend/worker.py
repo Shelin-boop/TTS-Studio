@@ -115,10 +115,24 @@ class Session:
                 (voice, Path(voice).stat().st_mtime_ns),
                 lambda key: self.model.encode_prompt(key[0], rms=0.01),
             )
-            clip = self.model.generate_speech(
-                text, state, num_steps=request["steps"], t_shift=request["shift"],
-                speed=request["speed"],
-            )
+            def generate(speed):
+                return self.model.generate_speech(
+                    text, state, num_steps=request["steps"], t_shift=request["shift"],
+                    speed=speed,
+                )
+
+            speed = request["speed"]
+            try:
+                clip = generate(speed)
+            except RuntimeError as error:
+                # The CPU sampler can predict zero output frames for short text.
+                if "Kernel size can't be greater than actual input size" not in str(error):
+                    raise
+                speed *= 0.5
+                print(f"LuxTTS produced too few frames. Retrying at {speed:g}× speed.",
+                      file=sys.stderr)
+                clip = generate(speed)
+                request["effective_speed"] = speed
             return clip.detach().numpy().reshape(-1), 48000
 
         self.model.tts.use_voice(voice)
@@ -142,7 +156,10 @@ class Session:
             os.replace(temporary, output)
         finally:
             temporary.unlink(missing_ok=True)
-        return {"duration": audio.size / rate, "elapsed": time.monotonic() - started}
+        result = {"duration": audio.size / rate, "elapsed": time.monotonic() - started}
+        if "effective_speed" in request:
+            result["effective_speed"] = request["effective_speed"]
+        return result
 
 
 def main():
