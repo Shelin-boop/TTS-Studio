@@ -12,6 +12,29 @@ protocol = os.fdopen(os.dup(sys.stdout.fileno()), "w", encoding="utf-8", bufferi
 os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
 
 
+def qwen_model_path():
+    from huggingface_hub import snapshot_download
+    from huggingface_hub.errors import LocalEntryNotFoundError
+
+    repo = "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice"
+    files = (
+        "config.json", "generation_config.json", "model.safetensors",
+        "merges.txt", "vocab.json", "tokenizer_config.json", "preprocessor_config.json",
+        "speech_tokenizer/config.json", "speech_tokenizer/configuration.json",
+        "speech_tokenizer/model.safetensors", "speech_tokenizer/preprocessor_config.json",
+    )
+    try:
+        local = snapshot_download(repo, local_files_only=True)
+    except LocalEntryNotFoundError:
+        pass
+    else:
+        if all((Path(local) / filename).is_file() for filename in files):
+            return local
+    # The upstream loader makes a repository API call when given a model ID.
+    # A complete local snapshot keeps generation available with no connection.
+    return snapshot_download(repo, allow_patterns=list(files))
+
+
 class Session:
     def __init__(self, engine):
         self.engine = engine
@@ -37,7 +60,7 @@ class Session:
         if engine == "qwen":
             from qwen_tts import Qwen3TTSModel
             self.model = Qwen3TTSModel.from_pretrained(
-                "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+                qwen_model_path(),
                 device_map="cpu", dtype=torch.float32, attn_implementation="sdpa",
             )
         elif engine == "pocket":
