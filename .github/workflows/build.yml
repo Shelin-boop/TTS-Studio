@@ -49,6 +49,7 @@ jobs:
           if-no-files-found: error
 
   distribution-smoke:
+    name: Startup on ${{ matrix.image }}
     needs: appimage
     runs-on: ubuntu-24.04
     strategy:
@@ -58,12 +59,12 @@ jobs:
           - image: ubuntu:24.04
             install: >-
               apt-get update && apt-get install -y --no-install-recommends
-              libgl1 libegl1 libglib2.0-0t64 libdbus-1-3 fontconfig libfreetype6
+              libgl1 libegl1 libopengl0 libglib2.0-0t64 libdbus-1-3 fontconfig libfreetype6
               libx11-6 libxkbcommon0
           - image: fedora:44
             install: >-
               dnf -y --setopt=install_weak_deps=False install
-              libglvnd-glx libglvnd-egl glib2 dbus-libs fontconfig freetype libX11 libxkbcommon
+              libglvnd-glx libglvnd-egl libglvnd-opengl glib2 dbus-libs fontconfig freetype libX11 libxkbcommon
     steps:
       - uses: actions/download-artifact@v4
         with:

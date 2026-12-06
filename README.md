@@ -11,7 +11,7 @@ TTS Studio is a native Qt 6 desktop application for running and comparing local 
 
 ## Run the AppImage
 
-Download the x86_64 artifact from a successful [GitHub Actions build](https://github.com/Shelin-boop/TTS-Studio/actions/workflows/build.yml). Make the AppImage executable in your file manager and open it. If FUSE is unavailable, launch it with `--appimage-extract-and-run`.
+Download the x86_64 artifact from a successful [GitHub Actions build](https://github.com/Shelin-boop/TTS-Studio/actions/workflows/build.yml). Make the AppImage executable in your file manager and open it. If FUSE is unavailable, launch it with `--appimage-extract-and-run`. If a minimal installation is missing `libOpenGL.so.0`, install `libopengl0` on Kubuntu or `libglvnd-opengl` on Fedora.
 
 The desktop is bundled. For engine setup, have Python 3.10–3.14 with venv and pip support, Git, and SoX available on your system. SoX is used by Qwen3-TTS. On Kubuntu the packages are `python3-venv git sox`. On Fedora use `python3 python3-pip git sox`. If needed, choose the interpreter under **Settings → Python interpreter**.
 
