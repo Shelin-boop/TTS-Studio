@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.21)
+project(TTSStudio VERSION 0.1.0 LANGUAGES CXX)
+
+find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Multimedia)
+qt_standard_project_setup()
+qt_add_executable(tts-studio src/main.cpp src/studio.cpp src/engine.cpp)
+target_compile_features(tts-studio PRIVATE cxx_std_17)
+target_link_libraries(tts-studio PRIVATE Qt6::Widgets Qt6::Multimedia)
+qt_add_resources(tts-studio scripts PREFIX / BASE backend FILES backend/worker.py backend/install.py)
+install(TARGETS tts-studio RUNTIME DESTINATION bin)
+install(FILES packaging/tts-studio.desktop DESTINATION share/applications)
+install(FILES packaging/tts-studio.svg DESTINATION share/icons/hicolor/scalable/apps)
+install(FILES packaging/tts-studio.png DESTINATION share/icons/hicolor/256x256/apps)

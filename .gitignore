@@ -1,0 +1,4 @@
+/build*/
+/AppDir/
+*.AppImage
+__pycache__/

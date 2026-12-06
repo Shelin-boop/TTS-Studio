@@ -1,0 +1,49 @@
+name: Linux x86_64 AppImage
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  appimage:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build and desktop libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libgl1-mesa-dev libxkbcommon-dev libxcb-cursor0 libpulse0 libegl1
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          modules: qtmultimedia
+          cache: true
+      - name: Build and verify startup
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+          QT_QPA_PLATFORM=offscreen build/tts-studio --smoke-test
+          python3 -m py_compile backend/*.py
+      - name: Fetch deployment tools
+        run: |
+          mkdir -p "${RUNNER_TEMP}/appimage-tools"
+          cd "${RUNNER_TEMP}/appimage-tools"
+          curl --fail --retry 3 -LO https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          curl --fail --retry 3 -LO https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          chmod +x ./*.AppImage
+          echo "$PWD" >> "$GITHUB_PATH"
+      - name: Package and verify image
+        run: |
+          QMAKE="$QT_ROOT_DIR/bin/qmake" packaging/build-appimage.sh build dist
+          QT_QPA_PLATFORM=offscreen APPIMAGE_EXTRACT_AND_RUN=1 dist/TTS-Studio-x86_64.AppImage --smoke-test
+          cd dist
+          sha256sum TTS-Studio-x86_64.AppImage > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TTS-Studio-linux-x86_64
+          path: dist/
+          if-no-files-found: error

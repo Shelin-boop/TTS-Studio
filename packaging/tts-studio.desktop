@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TTS Studio
+Comment=Generate and compare speech with local TTS engines
+Exec=tts-studio
+Icon=tts-studio
+Categories=AudioVideo;Audio;
+Terminal=false
